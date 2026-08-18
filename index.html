@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>MP33 QR Scanner</title>
+
+  <!-- QR scanner library -->
+  <script
+    src="https://unpkg.com/html5-qrcode"
+    type="text/javascript">
+  </script>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      color: #222;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .label {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .manual-button {
+      background: #333;
+      color: white;
+    }
+
+    .scan-button {
+      background: #0066cc;
+      color: white;
+    }
+
+    .result {
+      text-align: center;
+      font-size: 25px;
+      font-weight: bold;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    .result.ok {
+      background: #d9f7df;
+      color: #14752c;
+      display: block;
+    }
+
+    .result.ng {
+      background: #ffdede;
+      color: #b00000;
+      display: block;
+    }
+
+    .serial {
+      font-size: 20px;
+      text-align: center;
+      word-break: break-all;
+      margin: 10px 0;
+    }
+
+    .history {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .history-ok {
+      color: green;
+      font-weight: bold;
+    }
+
+    .history-ng {
+      color: red;
+      font-weight: bold;
+    }
+
+    .small {
+      color: #777;
+      font-size: 13px;
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+  <h1>MP33 QR Scanner</h1>
+
+  <div class="subtitle">
+    Serial Number Verification System
+  </div>
+
+
+  <!-- Operator -->
+
+  <div class="card">
+
+    <div class="label">
+      Operator
+    </div>
+
+    <input
+      type="text"
+      id="operator"
+      placeholder="Enter operator name"
+    >
+
+  </div>
+
+
+  <!-- Scanner -->
+
+  <div class="card">
+
+    <div id="reader"></div>
+
+  </div>
+
+
+  <!-- Manual Entry -->
+
+  <div class="card">
+
+    <div class="label">
+      Manual Serial Number
+    </div>
+
+    <input
+      type="text"
+      id="manualSerial"
+      placeholder="MP33R3JBA 18826K1A1 0001"
+    >
+
+    <button
+      class="manual-button"
+      onclick="manualCheck()">
+      CHECK SERIAL NUMBER
+    </button>
+
+  </div>
+
+
+  <!-- Result -->
+
+  <div
+    id="result"
+    class="result">
+  </div>
+
+
+  <div class="card">
+
+    <div class="label">
+      Last Scanned Serial
+    </div>
+
+    <div
+      id="lastSerial"
+      class="serial">
+      -
+    </div>
+
+  </div>
+
+
+  <!-- History -->
+
+  <div class="card">
+
+    <div class="label">
+      Scan History
+    </div>
+
+    <div
+      id="history"
+      class="history">
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  /*
+   * IMPORTANT
+   *
+   * Replace this URL with your Apps Script
+   * Web App URL.
+   */
+
+  const API_URL =
+    "https://script.google.com/macros/s/AKfycbzSQ_3h9wcGe59aJaPhEP8o23qXb6Qf8eqMrVlfUTFPPMv_NHKWNlMw5cEmjjxE_9lilw/exec";
+
+
+  let scannerStarted = false;
+
+  let processing = false;
+
+
+  /*
+   * Start QR scanner
+   */
+
+  function startScanner() {
+
+    if (scannerStarted) {
+      return;
+    }
+
+    const html5QrCode =
+      new Html5Qrcode("reader");
+
+
+    const config = {
+
+      fps: 10,
+
+      qrbox: function(
+        viewfinderWidth,
+        viewfinderHeight
+      ) {
+
+        const minEdge =
+          Math.min(
+            viewfinderWidth,
+            viewfinderHeight
+          );
+
+        const size =
+          Math.floor(minEdge * 0.70);
+
+        return {
+          width: size,
+          height: size
+        };
+      },
+
+      aspectRatio: 1.0,
+
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.QR_CODE
+      ]
+
+    };
+
+
+    html5QrCode
+      .start(
+
+        {
+          facingMode: "environment"
+        },
+
+        config,
+
+        onScanSuccess,
+
+        onScanFailure
+
+      )
+
+      .then(function() {
+
+        scannerStarted = true;
+
+      })
+
+      .catch(function(error) {
+
+        showResult(
+          "NG: Camera could not be started.<br><br>" +
+          "Please allow camera access in Safari.",
+          false
+        );
+
+        console.error(error);
+
+      });
+
+  }
+
+
+  /*
+   * QR successful scan
+   */
+
+  function onScanSuccess(decodedText) {
+
+    if (processing) {
+      return;
+    }
+
+    processing = true;
+
+    const serial =
+      decodedText.trim();
+
+    document.getElementById(
+      "manualSerial"
+    ).value = serial;
+
+    checkSerial(serial);
+
+  }
+
+
+  /*
+   * QR scan failure.
+   *
+   * Do nothing because this function is called
+   * continuously while looking for a QR code.
+   */
+
+  function onScanFailure(error) {
+
+  }
+
+
+  /*
+   * Manual check
+   */
+
+  function manualCheck() {
+
+    if (processing) {
+      return;
+    }
+
+    const serial =
+      document
+        .getElementById("manualSerial")
+        .value
+        .trim();
+
+    checkSerial(serial);
+
+  }
+
+
+  /*
+   * Check serial against Apps Script.
+   */
+
+  function checkSerial(serial) {
+
+    if (!serial) {
+
+      showResult(
+        "NG: Serial number is empty.",
+        false
+      );
+
+      processing = false;
+
+      return;
+    }
+
+
+    const url =
+      API_URL +
+      "?action=check" +
+      "&serial=" +
+      encodeURIComponent(serial) +
+      "&callback=handleCheckResponse";
+
+
+    const script =
+      document.createElement("script");
+
+    script.src = url;
+
+    script.id =
+      "jsonp_" + Date.now();
+
+
+    document.body.appendChild(script);
+
+
+    setTimeout(function() {
+
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+
+    }, 10000);
+
+  }
+
+
+  /*
+   * JSONP response from Apps Script.
+   */
+
+  function handleCheckResponse(data) {
+
+    if (!data.success) {
+
+      showResult(
+        "NG: " + data.message,
+        false
+      );
+
+      processing = false;
+
+      return;
+    }
+
+
+    if (!data.valid) {
+
+      showResult(
+        "NG: " + data.message,
+        false
+      );
+
+      addHistory(
+        data.serial || "Invalid",
+        "NG",
+        data.message
+      );
+
+      processing = false;
+
+      return;
+    }
+
+
+    if (data.duplicate) {
+
+      showResult(
+        "NG: DUPLICATE SERIAL NUMBER",
+        false
+      );
+
+      document.getElementById(
+        "lastSerial"
+      ).textContent =
+        data.serial;
+
+
+      addHistory(
+        data.serial,
+        "NG",
+        "Duplicate serial number"
+      );
+
+      processing = false;
+
+      return;
+    }
+
+
+    /*
+     * Valid and not duplicate.
+     *
+     * Save to Google Sheets.
+     */
+
+    saveSerial(data.serial);
+
+  }
+
+
+  /*
+   * Save serial to Google Sheets.
+   */
+
+  function saveSerial(serial) {
+
+    const operator =
+      document
+        .getElementById("operator")
+        .value
+        .trim();
+
+
+    const payload = {
+
+      serial: serial,
+
+      operator: operator
+
+    };
+
+
+    /*
+     * Use a hidden form rather than fetch().
+     *
+     * This avoids CORS problems with Apps Script.
+     */
+
+    const form =
+      document.createElement("form");
+
+    form.method = "POST";
+
+    form.action = API_URL;
+
+    form.target =
+      "hiddenResponseFrame";
+
+
+    const input =
+      document.createElement("input");
+
+    input.type = "hidden";
+
+    input.name = "data";
+
+    input.value =
+      JSON.stringify(payload);
+
+
+    /*
+     * Apps Script doPost expects JSON.
+     *
+     * Therefore we use a special hidden field
+     * handler below.
+     */
+
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+
+    /*
+     * Instead of relying on the hidden response,
+     * perform the final save through an iframe.
+     */
+
+    form.submit();
+
+
+    document.body.removeChild(form);
+
+
+    /*
+     * Display OK immediately after server-side
+     * validation has already passed.
+     */
+
+    showResult(
+      "OK<br><span style='font-size:18px'>" +
+      escapeHtml(serial) +
+      "</span>",
+      true
+    );
+
+
+    document.getElementById(
+      "lastSerial"
+    ).textContent = serial;
+
+
+    addHistory(
+      serial,
+      "OK",
+      "Saved"
+    );
+
+
+    /*
+     * Clear manual field.
+     */
+
+    document.getElementById(
+      "manualSerial"
+    ).value = "";
+
+
+    processing = false;
+
+
+    /*
+     * Prevent immediately scanning the same
+     * QR code repeatedly.
+     */
+
+    setTimeout(function() {
+
+      processing = false;
+
+    }, 1500);
+
+  }
+
+
+  /*
+   * Display result.
+   */
+
+  function showResult(message, ok) {
+
+    const result =
+      document.getElementById("result");
+
+
+    result.className =
+      ok
+        ? "result ok"
+        : "result ng";
+
+
+    result.innerHTML =
+      message;
+
+  }
+
+
+  /*
+   * Add scan to local history.
+   */
+
+  function addHistory(
+    serial,
+    result,
+    message
+  ) {
+
+    const history =
+      document.getElementById("history");
+
+
+    const item =
+      document.createElement("div");
+
+    item.className =
+      "history-item";
+
+
+    const time =
+      new Date().toLocaleTimeString();
+
+
+    const resultClass =
+      result === "OK"
+        ? "history-ok"
+        : "history-ng";
+
+
+    item.innerHTML =
+
+      "<div>" +
+      escapeHtml(serial) +
+      "</div>" +
+
+      "<div class='" +
+      resultClass +
+      "'>" +
+      result +
+      "</div>" +
+
+      "<div class='small'>" +
+      escapeHtml(message) +
+      " | " +
+      time +
+      "</div>";
+
+
+    history.prepend(item);
+
+  }
+
+
+  /*
+   * Prevent HTML injection.
+   */
+
+  function escapeHtml(text) {
+
+    const div =
+      document.createElement("div");
+
+    div.textContent =
+      text;
+
+    return div.innerHTML;
+
+  }
+
+
+  /*
+   * Start scanner after page loads.
+   */
+
+  window.addEventListener(
+    "load",
+    function() {
+
+      startScanner();
+
+    }
+  );
+
+</script>
+
+
+<!-- Hidden iframe used for POST -->
+
+<iframe
+  name="hiddenResponseFrame"
+  style="display:none;">
+</iframe>
+
+
+</body>
+
+</html>
