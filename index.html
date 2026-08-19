@@ -1,6 +1,9 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 
 <meta
@@ -10,7 +13,20 @@
 
 <title>MP33 QR Scanner</title>
 
-<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<!--
+=========================================================
+jsQR
+=========================================================
+
+Pure JavaScript QR decoder.
+
+This replaces html5-qrcode.
+-->
+<script
+  src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js">
+</script>
+
 
 <style>
 
@@ -18,220 +34,545 @@
   box-sizing: border-box;
 }
 
+
 body {
+
   margin: 0;
-  font-family: Arial, sans-serif;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
   background: #f2f2f2;
+
   color: #222;
+
 }
+
 
 .container {
+
   max-width: 650px;
+
   margin: auto;
+
   padding: 15px;
+
 }
+
 
 h1 {
+
   text-align: center;
+
   margin: 8px 0 5px;
+
 }
+
 
 .subtitle {
+
   text-align: center;
+
   color: #666;
+
   margin-bottom: 15px;
+
 }
+
 
 .card {
+
   background: white;
+
   padding: 15px;
+
   margin-bottom: 15px;
+
   border-radius: 15px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+  box-shadow:
+    0 2px 10px
+    rgba(0,0,0,0.10);
+
 }
 
-#reader {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #111;
-  min-height: 280px;
-}
-
-#reader video {
-  width: 100% !important;
-  height: auto !important;
-  object-fit: cover !important;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 10px;
-  border: none;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: bold;
-  background: #0066cc;
-  color: white;
-  cursor: pointer;
-}
-
-button:active {
-  transform: scale(0.98);
-}
-
-button.stop {
-  background: #b00000;
-}
-
-button.secondary {
-  background: #555;
-}
-
-button.zoom {
-  background: #08752b;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  font-size: 18px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
 
 .status {
+
   text-align: center;
+
   padding: 12px;
+
   border-radius: 8px;
-  background: #eee;
+
+  background: #eeeeee;
+
   margin-bottom: 10px;
+
   font-weight: bold;
+
 }
 
-.result {
-  display: none;
-  text-align: center;
-  padding: 25px 10px;
+
+/*
+=========================================================
+CAMERA
+=========================================================
+*/
+
+.camera-container {
+
+  position: relative;
+
+  width: 100%;
+
+  background: #000;
+
   border-radius: 12px;
-  margin-bottom: 15px;
-  font-size: 28px;
-  font-weight: bold;
+
+  overflow: hidden;
+
 }
 
-.result.ok {
+
+#video {
+
   display: block;
-  background: #d8f5df;
-  color: #08752b;
+
+  width: 100%;
+
+  height: auto;
+
+  min-height: 280px;
+
+  background: #000;
+
+  object-fit: cover;
+
 }
 
-.result.ng {
-  display: block;
-  background: #ffdada;
-  color: #b00000;
+
+#scanCanvas {
+
+  display: none;
+
 }
 
-.serial {
-  text-align: center;
-  font-size: 19px;
-  font-weight: bold;
-  word-break: break-word;
+
+/*
+=========================================================
+SCAN OVERLAY
+=========================================================
+*/
+
+.scan-overlay {
+
+  position: absolute;
+
+  left: 50%;
+
+  top: 50%;
+
+  width: 82%;
+
+  aspect-ratio: 1 / 1;
+
+  transform:
+    translate(-50%, -50%);
+
+  border:
+    3px solid rgba(255,255,255,0.90);
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 0 0 9999px
+    rgba(0,0,0,0.18);
+
+  pointer-events: none;
+
 }
 
-.help {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
+
+.scan-line {
+
+  position: absolute;
+
+  left: 5%;
+
+  right: 5%;
+
+  top: 50%;
+
+  height: 2px;
+
+  background: rgba(255,0,0,0.75);
+
 }
+
+
+/*
+=========================================================
+CAMERA INFORMATION
+=========================================================
+*/
 
 .camera-info {
-  font-size: 13px;
-  color: #777;
+
   text-align: center;
+
+  font-size: 13px;
+
+  color: #777;
+
   margin-top: 8px;
+
+  word-break: break-word;
+
 }
+
+
+/*
+=========================================================
+BUTTONS
+=========================================================
+*/
+
+button {
+
+  width: 100%;
+
+  padding: 15px;
+
+  margin-top: 10px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 18px;
+
+  font-weight: bold;
+
+  background: #0066cc;
+
+  color: white;
+
+  cursor: pointer;
+
+}
+
+
+button:active {
+
+  transform: scale(0.98);
+
+}
+
+
+button.stop {
+
+  background: #b00000;
+
+}
+
+
+button.secondary {
+
+  background: #555;
+
+}
+
+
+/*
+=========================================================
+ZOOM
+=========================================================
+*/
 
 .zoom-container {
+
   display: none;
-  margin-top: 10px;
+
+  margin-top: 12px;
+
 }
 
-.zoom-container input {
-  padding: 5px;
-}
 
 .zoom-label {
+
   text-align: center;
+
   font-size: 14px;
+
   margin-bottom: 5px;
+
 }
+
+
+#zoomSlider {
+
+  width: 100%;
+
+}
+
+
+/*
+=========================================================
+RESULT
+=========================================================
+*/
+
+.result {
+
+  display: none;
+
+  text-align: center;
+
+  padding: 25px 10px;
+
+  border-radius: 12px;
+
+  margin-bottom: 15px;
+
+  font-size: 28px;
+
+  font-weight: bold;
+
+}
+
+
+.result.ok {
+
+  display: block;
+
+  background: #d8f5df;
+
+  color: #08752b;
+
+}
+
+
+.result.ng {
+
+  display: block;
+
+  background: #ffdada;
+
+  color: #b00000;
+
+}
+
+
+/*
+=========================================================
+SERIAL
+=========================================================
+*/
+
+.serial {
+
+  text-align: center;
+
+  font-size: 19px;
+
+  font-weight: bold;
+
+  word-break: break-word;
+
+}
+
+
+/*
+=========================================================
+INPUT
+=========================================================
+*/
+
+input[type="text"] {
+
+  width: 100%;
+
+  padding: 14px;
+
+  font-size: 18px;
+
+  border:
+    1px solid #ccc;
+
+  border-radius: 8px;
+
+}
+
+
+/*
+=========================================================
+HELP
+=========================================================
+*/
+
+.help {
+
+  font-size: 14px;
+
+  color: #666;
+
+  line-height: 1.5;
+
+}
+
 
 .warning {
+
   background: #fff3cd;
+
   color: #856404;
+
   padding: 12px;
+
   border-radius: 8px;
+
   font-size: 14px;
+
   margin-bottom: 15px;
+
   display: none;
+
 }
 
+
+.debug {
+
+  display: none;
+
+  background: #111;
+
+  color: #00ff66;
+
+  padding: 10px;
+
+  border-radius: 8px;
+
+  font-size: 11px;
+
+  word-break: break-word;
+
+}
+
+
 </style>
+
 </head>
+
 
 <body>
 
+
 <div class="container">
 
-<h1>MP33 QR Scanner</h1>
+
+<h1>
+MP33 QR Scanner
+</h1>
+
 
 <div class="subtitle">
 MP33R3JBA Serial Number Verification
 </div>
+
 
 <div
   id="browserWarning"
   class="warning">
 </div>
 
+
+<!--
+=========================================================
+CAMERA CARD
+=========================================================
+-->
+
 <div class="card">
+
 
 <div
   id="status"
   class="status">
+
 Camera not started
+
 </div>
 
-<div id="reader"></div>
+
+<div class="camera-container">
+
+
+<video
+  id="video"
+  autoplay
+  muted
+  playsinline>
+</video>
+
+
+<div class="scan-overlay">
+
+<div class="scan-line"></div>
+
+</div>
+
+
+</div>
+
+
+<canvas
+  id="scanCanvas">
+</canvas>
+
 
 <div
   id="cameraInfo"
   class="camera-info">
+
 Camera not connected
+
 </div>
+
 
 <button
   id="startButton"
   onclick="startCamera()">
+
 START CAMERA
+
 </button>
+
 
 <button
   id="stopButton"
   class="stop"
   onclick="stopCamera()"
   style="display:none;">
+
 STOP CAMERA
+
 </button>
+
 
 <div
   id="zoomContainer"
   class="zoom-container">
 
+
 <div class="zoom-label">
+
 Camera Zoom
+
 </div>
+
 
 <input
   id="zoomSlider"
@@ -243,10 +584,18 @@ Camera Zoom
   oninput="changeZoom(this.value)"
 >
 
-</div>
 
 </div>
 
+
+</div>
+
+
+<!--
+=========================================================
+RESULT
+=========================================================
+-->
 
 <div
   id="result"
@@ -254,31 +603,52 @@ Camera Zoom
 </div>
 
 
+<!--
+=========================================================
+LAST SERIAL
+=========================================================
+-->
+
 <div class="card">
+
 
 <div>
 Last Scanned Serial
 </div>
 
+
 <br>
+
 
 <div
   id="lastSerial"
   class="serial">
+
 -
-</div>
 
 </div>
 
+
+</div>
+
+
+<!--
+=========================================================
+MANUAL TEST
+=========================================================
+-->
 
 <div class="card">
+
 
 <strong>
 Manual Test
 </strong>
 
+
 <br>
 <br>
+
 
 <input
   id="manualSerial"
@@ -287,75 +657,111 @@ Manual Test
   autocomplete="off"
 >
 
+
 <button
   onclick="manualScan()">
+
 CHECK SERIAL
+
 </button>
+
 
 </div>
 
 
+<!--
+=========================================================
+HELP
+=========================================================
+-->
+
 <div class="card help">
+
 
 <strong>
 MP33 QR scanning tips
 </strong>
 
+
 <br><br>
+
 
 1. Use the <strong>rear camera</strong>.
 
+
 <br><br>
+
 
 2. Hold the iPhone approximately
-<strong>10–15 cm</strong> from the QR code.
+<strong>5–15 cm</strong> from the QR.
+
 
 <br><br>
 
-3. Make the QR code appear as
-<strong>large as possible</strong> on the screen.
+
+3. Make the QR code large on the
+camera screen.
+
 
 <br><br>
 
-4. Keep the QR code completely visible.
+
+4. Avoid direct reflection from the
+silver metal surface.
+
 
 <br><br>
 
-5. Avoid strong reflection from the
-laser marking.
+
+5. Slightly tilt the motor or phone
+to reduce reflection.
+
 
 <br><br>
 
-6. Use sufficient lighting.
+
+6. Use the zoom slider if available.
+
 
 <br><br>
 
-7. If the QR code is small, move the
-phone closer rather than farther away.
+
+7. Make sure the complete QR code
+and its surrounding area are visible.
+
 
 <br><br>
 
-8. If available, use the
-<strong>Camera Zoom</strong> slider.
+
+8. For your white laser marking,
+try diffuse lighting instead of direct
+LED reflection.
+
 
 </div>
+
+
+<!--
+=========================================================
+DEBUG
+=========================================================
+-->
+
+<div
+  id="debug"
+  class="debug">
+</div>
+
 
 </div>
 
 
 <script>
 
-/*
-=========================================================
-MP33 QR SCANNER
-GitHub Pages + Google Apps Script + Google Sheets
-=========================================================
-*/
-
 
 /*
 =========================================================
-YOUR GOOGLE APPS SCRIPT WEB APP URL
+GOOGLE APPS SCRIPT WEB APP
 =========================================================
 */
 
@@ -369,15 +775,51 @@ GLOBAL VARIABLES
 =========================================================
 */
 
-let html5QrCode = null;
+let video =
+  document.getElementById("video");
 
-let cameraRunning = false;
+let canvas =
+  document.getElementById("scanCanvas");
 
-let processing = false;
+let canvasContext =
+  canvas.getContext(
+    "2d",
+    {
+      willReadFrequently: true
+    }
+  );
 
-let currentVideoTrack = null;
 
-let currentCapabilities = null;
+let cameraStream =
+  null;
+
+
+let videoTrack =
+  null;
+
+
+let cameraRunning =
+  false;
+
+
+let processing =
+  false;
+
+
+let scanTimer =
+  null;
+
+
+let currentZoom =
+  1;
+
+
+let lastDetectedText =
+  "";
+
+
+let lastDetectedTime =
+  0;
 
 
 /*
@@ -398,7 +840,7 @@ document.addEventListener(
 
 /*
 =========================================================
-CHECK BROWSER
+BROWSER CHECK
 =========================================================
 */
 
@@ -409,8 +851,9 @@ function checkBrowser() {
       "browserWarning"
     );
 
+
   /*
-   * Camera requires HTTPS.
+   * GitHub Pages should be HTTPS.
    */
 
   if (
@@ -418,18 +861,20 @@ function checkBrowser() {
     location.hostname !== "localhost"
   ) {
 
-    warning.style.display = "block";
+    warning.style.display =
+      "block";
+
 
     warning.innerHTML =
       "<strong>Warning:</strong> " +
       "Camera access requires HTTPS. " +
-      "Please open this website using the GitHub Pages HTTPS address.";
+      "Please open the GitHub Pages HTTPS address.";
 
   }
 
 
   /*
-   * Check camera support.
+   * Camera API.
    */
 
   if (
@@ -437,11 +882,13 @@ function checkBrowser() {
     !navigator.mediaDevices.getUserMedia
   ) {
 
-    warning.style.display = "block";
+    warning.style.display =
+      "block";
+
 
     warning.innerHTML =
-      "<strong>Camera not supported:</strong> " +
-      "Please use Safari on iPhone or Chrome on Android.";
+      "<strong>Camera not supported.</strong> " +
+      "Please use Safari on iPhone or a modern browser.";
 
   }
 
@@ -457,141 +904,179 @@ START CAMERA
 async function startCamera() {
 
   if (cameraRunning) {
+
     return;
+
   }
 
-  processing = false;
 
-  setStatus("Starting rear camera...");
+  processing =
+    false;
+
 
   hideResult();
+
+
+  setStatus(
+    "Starting iPhone rear camera..."
+  );
+
 
   try {
 
     /*
-     * Stop any previous scanner.
+     * Stop previous stream if any.
      */
-    if (html5QrCode) {
 
-      try {
-        await html5QrCode.stop();
-      } catch (e) {}
-
-    }
-
-    /*
-     * Create scanner.
-     */
-    html5QrCode =
-      new Html5Qrcode("reader");
+    await stopExistingStream();
 
 
     /*
-     * IMPORTANT:
-     * Use string "environment".
+     * Camera constraints.
      *
-     * This is compatible with
-     * html5-qrcode.
+     * Do NOT use html5-qrcode here.
+     *
+     * This is native getUserMedia.
      */
-    const cameraId = {
-      facingMode: "environment"
-    };
 
+    const constraints = {
 
-    /*
-     * Scanner configuration.
-     */
-    const config = {
+      audio: false,
 
-      fps: 15,
+      video: {
 
-      qrbox: function(
-        viewfinderWidth,
-        viewfinderHeight
-      ) {
+        facingMode: {
+          ideal: "environment"
+        },
 
-        const minEdge =
-          Math.min(
-            viewfinderWidth,
-            viewfinderHeight
-          );
+        width: {
+          ideal: 1920
+        },
 
-        const size =
-          Math.floor(
-            minEdge * 0.90
-          );
+        height: {
+          ideal: 1080
+        },
 
-        return {
-          width: size,
-          height: size
-        };
-
-      },
-
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.QR_CODE
-      ]
-
-    };
-
-
-    /*
-     * Start camera.
-     */
-    await html5QrCode.start(
-
-      cameraId,
-
-      config,
-
-      function(decodedText) {
-
-        onQrDetected(
-          decodedText
-        );
-
-      },
-
-      function(errorMessage) {
-
-        /*
-         * Normal QR scanning failures.
-         * Ignore them.
-         */
+        frameRate: {
+          ideal: 30,
+          max: 30
+        }
 
       }
 
-    );
+    };
 
 
     /*
-     * Camera started.
+     * Request camera.
      */
-    cameraRunning = true;
 
-
-    document
-      .getElementById("startButton")
-      .style.display = "none";
-
-
-    document
-      .getElementById("stopButton")
-      .style.display = "block";
+    cameraStream =
+      await navigator
+        .mediaDevices
+        .getUserMedia(
+          constraints
+        );
 
 
     /*
-     * Try to get camera information.
+     * Attach stream.
      */
-    setTimeout(
-      setupCameraControls,
-      500
+
+    video.srcObject =
+      cameraStream;
+
+
+    /*
+     * Important for iPhone Safari.
+     */
+
+    video.setAttribute(
+      "playsinline",
+      "true"
     );
+
+
+    video.setAttribute(
+      "autoplay",
+      "true"
+    );
+
+
+    video.muted =
+      true;
+
+
+    await video.play();
+
+
+    /*
+     * Get video track.
+     */
+
+    const tracks =
+      cameraStream
+        .getVideoTracks();
+
+
+    if (
+      tracks.length > 0
+    ) {
+
+      videoTrack =
+        tracks[0];
+
+    }
+
+
+    /*
+     * Camera settings.
+     */
+
+    updateCameraInformation();
+
+
+    /*
+     * Camera controls.
+     */
+
+    setupZoom();
+
+
+    /*
+     * Running.
+     */
+
+    cameraRunning =
+      true;
+
+
+    document
+      .getElementById(
+        "startButton"
+      )
+      .style.display =
+      "none";
+
+
+    document
+      .getElementById(
+        "stopButton"
+      )
+      .style.display =
+      "block";
 
 
     setStatus(
       "Camera ready — place QR inside the box."
     );
+
+
+    /*
+     * Start scanning loop.
+     */
+
+    startScanningLoop();
 
   }
 
@@ -604,17 +1089,24 @@ async function startCamera() {
     );
 
 
-    cameraRunning = false;
+    cameraRunning =
+      false;
 
 
     document
-      .getElementById("startButton")
-      .style.display = "block";
+      .getElementById(
+        "startButton"
+      )
+      .style.display =
+      "block";
 
 
     document
-      .getElementById("stopButton")
-      .style.display = "none";
+      .getElementById(
+        "stopButton"
+      )
+      .style.display =
+      "none";
 
 
     let message =
@@ -625,24 +1117,43 @@ async function startCamera() {
 
 
     /*
-     * iPhone permission error.
+     * Permission denied.
      */
+
     if (
-      error.name === "NotAllowedError"
+      error.name ===
+      "NotAllowedError"
     ) {
 
       message =
-        "Camera permission was denied. " +
-        "On iPhone go to Settings > Safari > Camera > Allow.";
+        "Camera permission denied. " +
+        "On iPhone go to Settings > Safari > Camera and select Allow.";
 
     }
 
 
     /*
-     * No camera.
+     * Camera unavailable.
      */
+
     else if (
-      error.name === "NotFoundError"
+      error.name ===
+      "NotReadableError"
+    ) {
+
+      message =
+        "The camera is being used by another application.";
+
+    }
+
+
+    /*
+     * Camera not found.
+     */
+
+    else if (
+      error.name ===
+      "NotFoundError"
     ) {
 
       message =
@@ -652,14 +1163,17 @@ async function startCamera() {
 
 
     /*
-     * Camera already being used.
+     * HTTPS/security.
      */
+
     else if (
-      error.name === "NotReadableError"
+      error.name ===
+      "SecurityError"
     ) {
 
       message =
-        "The camera is being used by another application.";
+        "Camera access was blocked by the browser. " +
+        "Make sure you are using the HTTPS GitHub Pages address.";
 
     }
 
@@ -672,8 +1186,13 @@ async function startCamera() {
     showResult(
 
       "NG<br>Camera could not start.<br>" +
+
       "<small>" +
-      escapeHtml(message) +
+
+      escapeHtml(
+        message
+      ) +
+
       "</small>",
 
       false
@@ -684,209 +1203,51 @@ async function startCamera() {
 
 }
 
-/*
-=========================================================
-SETUP CAMERA CONTROLS
-=========================================================
-*/
-
-async function setupCameraControls() {
-
-  try {
-
-    const video =
-      document.querySelector(
-        "#reader video"
-      );
-
-
-    if (!video) {
-
-      return;
-
-    }
-
-
-    /*
-     * Get MediaStream.
-     */
-
-    const stream =
-      video.srcObject;
-
-
-    if (!stream) {
-
-      return;
-
-    }
-
-
-    const tracks =
-      stream.getVideoTracks();
-
-
-    if (
-      !tracks ||
-      tracks.length === 0
-    ) {
-
-      return;
-
-    }
-
-
-    currentVideoTrack =
-      tracks[0];
-
-
-    currentCapabilities =
-      currentVideoTrack
-        .getCapabilities();
-
-
-    /*
-     * Camera information.
-     */
-
-    const settings =
-      currentVideoTrack
-        .getSettings();
-
-
-    const width =
-      settings.width || "?";
-
-
-    const height =
-      settings.height || "?";
-
-
-    document
-      .getElementById(
-        "cameraInfo"
-      )
-      .textContent =
-      "Rear camera • " +
-      width +
-      " × " +
-      height;
-
-
-    /*
-     * Enable zoom if supported.
-     */
-
-    if (
-      currentCapabilities &&
-      currentCapabilities.zoom
-    ) {
-
-      const min =
-        currentCapabilities.zoom.min;
-
-
-      const max =
-        currentCapabilities.zoom.max;
-
-
-      const slider =
-        document.getElementById(
-          "zoomSlider"
-        );
-
-
-      slider.min =
-        min;
-
-
-      slider.max =
-        Math.min(
-          max,
-          3
-        );
-
-
-      slider.step =
-        currentCapabilities.zoom.step ||
-        0.1;
-
-
-      slider.value =
-        settings.zoom ||
-        min;
-
-
-      document
-        .getElementById(
-          "zoomContainer"
-        )
-        .style.display =
-        "block";
-
-    }
-
-  }
-
-  catch(error) {
-
-    console.log(
-      "Camera control information unavailable:",
-      error
-    );
-
-  }
-
-}
-
 
 /*
 =========================================================
-CHANGE CAMERA ZOOM
+STOP EXISTING STREAM
 =========================================================
 */
 
-async function changeZoom(
-  value
-) {
+async function stopExistingStream() {
 
   if (
-    !currentVideoTrack ||
-    !currentCapabilities ||
-    !currentCapabilities.zoom
+    cameraStream
   ) {
 
-    return;
+    const tracks =
+      cameraStream
+        .getTracks();
 
-  }
 
+    tracks.forEach(
+      function(track) {
 
-  try {
+        try {
 
-    await currentVideoTrack
-      .applyConstraints({
+          track.stop();
 
-        advanced: [
+        }
 
-          {
-            zoom:
-              Number(value)
-          }
+        catch(e) {}
 
-        ]
-
-      });
-
-  }
-
-  catch(error) {
-
-    console.log(
-      "Zoom not supported:",
-      error
+      }
     );
 
   }
+
+
+  cameraStream =
+    null;
+
+
+  videoTrack =
+    null;
+
+
+  video.srcObject =
+    null;
 
 }
 
@@ -899,38 +1260,29 @@ STOP CAMERA
 
 async function stopCamera() {
 
+  cameraRunning =
+    false;
+
+
+  /*
+   * Stop scanning loop.
+   */
+
   if (
-    html5QrCode &&
-    cameraRunning
+    scanTimer
   ) {
 
-    try {
+    cancelAnimationFrame(
+      scanTimer
+    );
 
-      await html5QrCode.stop();
-
-    }
-
-    catch(error) {
-
-      console.error(
-        error
-      );
-
-    }
+    scanTimer =
+      null;
 
   }
 
 
-  cameraRunning =
-  false;
-
-
-  currentVideoTrack =
-  null;
-
-
-  currentCapabilities =
-  null;
+  await stopExistingStream();
 
 
   document
@@ -974,41 +1326,788 @@ async function stopCamera() {
 
 /*
 =========================================================
-QR DETECTED
+CAMERA INFORMATION
 =========================================================
 */
 
-function onQrDetected(
-  decodedText
-) {
+function updateCameraInformation() {
 
-  /*
-   * Prevent multiple detections
-   * of the same QR frame.
-   */
-
-  if (processing) {
+  if (
+    !videoTrack
+  ) {
 
     return;
 
   }
 
 
-  processing =
-    true;
+  try {
+
+    const settings =
+      videoTrack
+        .getSettings();
+
+
+    let text =
+      "Rear camera";
+
+
+    if (
+      settings.width &&
+      settings.height
+    ) {
+
+      text +=
+        " • " +
+        settings.width +
+        " × " +
+        settings.height;
+
+    }
+
+
+    if (
+      settings.frameRate
+    ) {
+
+      text +=
+        " • " +
+        Math.round(
+          settings.frameRate
+        ) +
+        " FPS";
+
+    }
+
+
+    document
+      .getElementById(
+        "cameraInfo"
+      )
+      .textContent =
+      text;
+
+  }
+
+  catch(error) {
+
+    console.log(
+      error
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+ZOOM SETUP
+=========================================================
+*/
+
+function setupZoom() {
+
+  const zoomContainer =
+    document.getElementById(
+      "zoomContainer"
+    );
+
+
+  const slider =
+    document.getElementById(
+      "zoomSlider"
+    );
+
+
+  zoomContainer.style.display =
+    "none";
+
+
+  if (
+    !videoTrack
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    const capabilities =
+      videoTrack
+        .getCapabilities();
+
+
+    if (
+      capabilities &&
+      capabilities.zoom
+    ) {
+
+      const minZoom =
+        capabilities.zoom.min;
+
+
+      const maxZoom =
+        Math.min(
+          capabilities.zoom.max,
+          5
+        );
+
+
+      const step =
+        capabilities.zoom.step ||
+        0.1;
+
+
+      slider.min =
+        minZoom;
+
+
+      slider.max =
+        maxZoom;
+
+
+      slider.step =
+        step;
+
+
+      currentZoom =
+        minZoom;
+
+
+      slider.value =
+        currentZoom;
+
+
+      zoomContainer.style.display =
+        "block";
+
+    }
+
+  }
+
+  catch(error) {
+
+    console.log(
+      "Zoom unavailable:",
+      error
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+CHANGE ZOOM
+=========================================================
+*/
+
+async function changeZoom(
+  value
+) {
+
+  if (
+    !videoTrack
+  ) {
+
+    return;
+
+  }
+
+
+  currentZoom =
+    Number(value);
+
+
+  try {
+
+    await videoTrack
+      .applyConstraints({
+
+        advanced: [
+
+          {
+            zoom:
+              currentZoom
+          }
+
+        ]
+
+      });
+
+
+    updateCameraInformation();
+
+  }
+
+  catch(error) {
+
+    console.log(
+      "Zoom failed:",
+      error
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+SCANNING LOOP
+=========================================================
+*/
+
+function startScanningLoop() {
+
+  if (
+    !cameraRunning
+  ) {
+
+    return;
+
+  }
+
+
+  scanFrame();
 
 
   /*
-   * Clean the scanned text.
+   * Approximately 15 scan attempts
+   * per second.
+   */
+
+  scanTimer =
+    setTimeout(
+      function() {
+
+        scanTimer =
+          null;
+
+        if (
+          cameraRunning
+        ) {
+
+          startScanningLoop();
+
+        }
+
+      },
+      65
+    );
+
+}
+
+
+/*
+=========================================================
+SCAN FRAME
+=========================================================
+*/
+
+function scanFrame() {
+
+  if (
+    !cameraRunning ||
+    processing
+  ) {
+
+    return;
+
+  }
+
+
+  /*
+   * Video must have dimensions.
+   */
+
+  if (
+    video.readyState <
+    video.HAVE_ENOUGH_DATA
+  ) {
+
+    return;
+
+  }
+
+
+  const videoWidth =
+    video.videoWidth;
+
+
+  const videoHeight =
+    video.videoHeight;
+
+
+  if (
+    !videoWidth ||
+    !videoHeight
+  ) {
+
+    return;
+
+  }
+
+
+  /*
+   * We don't need the whole 1920x1080
+   * frame.
+   *
+   * Crop the central square because
+   * that is where the user places the QR.
+   */
+
+  const cropRatio =
+    0.78;
+
+
+  const cropSize =
+    Math.floor(
+      Math.min(
+        videoWidth,
+        videoHeight
+      ) *
+      cropRatio
+    );
+
+
+  const sourceX =
+    Math.floor(
+      (videoWidth -
+       cropSize) /
+      2
+    );
+
+
+  const sourceY =
+    Math.floor(
+      (videoHeight -
+       cropSize) /
+      2
+    );
+
+
+  /*
+   * Limit processing resolution.
+   *
+   * This improves iPhone performance.
+   */
+
+  const maxProcessingSize =
+    1000;
+
+
+  const outputSize =
+    Math.min(
+      cropSize,
+      maxProcessingSize
+    );
+
+
+  canvas.width =
+    outputSize;
+
+
+  canvas.height =
+    outputSize;
+
+
+  /*
+   * Draw QR crop.
+   */
+
+  canvasContext.drawImage(
+
+    video,
+
+    sourceX,
+    sourceY,
+    cropSize,
+    cropSize,
+
+    0,
+    0,
+    outputSize,
+    outputSize
+
+  );
+
+
+  /*
+   * Get pixels.
+   */
+
+  let imageData;
+
+
+  try {
+
+    imageData =
+      canvasContext.getImageData(
+        0,
+        0,
+        outputSize,
+        outputSize
+      );
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "Canvas error:",
+      error
+    );
+
+    return;
+
+  }
+
+
+  /*
+   * =====================================================
+   * ATTEMPT 1
+   * =====================================================
+   *
+   * Try inverted QR first.
+   *
+   * This is important for your white QR marking.
+   */
+
+  let code =
+    null;
+
+
+  try {
+
+    code =
+      jsQR(
+
+        imageData.data,
+
+        imageData.width,
+
+        imageData.height,
+
+        {
+
+          inversionAttempts:
+            "invertFirst"
+
+        }
+
+      );
+
+  }
+
+  catch(error) {
+
+    console.error(
+      "jsQR error:",
+      error
+    );
+
+  }
+
+
+  /*
+   * =====================================================
+   * ATTEMPT 2
+   * =====================================================
+   *
+   * If inverted attempt failed,
+   * try both.
+   */
+
+  if (
+    !code
+  ) {
+
+    try {
+
+      code =
+        jsQR(
+
+          imageData.data,
+
+          imageData.width,
+
+          imageData.height,
+
+          {
+
+            inversionAttempts:
+              "attemptBoth"
+
+          }
+
+        );
+
+    }
+
+    catch(error) {
+
+      console.error(
+        "jsQR second attempt:",
+        error
+      );
+
+    }
+
+  }
+
+
+  /*
+   * =====================================================
+   * ATTEMPT 3
+   * =====================================================
+   *
+   * Try contrast-enhanced image.
+   */
+
+  if (
+    !code
+  ) {
+
+    const enhanced =
+      createEnhancedImage(
+        imageData
+      );
+
+
+    try {
+
+      code =
+        jsQR(
+
+          enhanced.data,
+
+          enhanced.width,
+
+          enhanced.height,
+
+          {
+
+            inversionAttempts:
+              "attemptBoth"
+
+          }
+
+        );
+
+    }
+
+    catch(error) {
+
+      console.error(
+        "Enhanced jsQR error:",
+        error
+      );
+
+    }
+
+  }
+
+
+  /*
+   * QR found.
+   */
+
+  if (
+    code &&
+    code.data
+  ) {
+
+    handleDetectedQR(
+      code.data
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+CREATE ENHANCED IMAGE
+=========================================================
+
+Enhance contrast before giving the image
+to jsQR.
+
+This is intended to help with:
+
+White laser marking
++
+Reflective metal
++
+Uneven lighting
+=========================================================
+*/
+
+function createEnhancedImage(
+  original
+) {
+
+  const data =
+    new Uint8ClampedArray(
+      original.data
+    );
+
+
+  /*
+   * First convert to grayscale.
+   */
+
+  for (
+    let i = 0;
+    i < data.length;
+    i += 4
+  ) {
+
+    const r =
+      data[i];
+
+
+    const g =
+      data[i + 1];
+
+
+    const b =
+      data[i + 2];
+
+
+    /*
+     * Perceptual grayscale.
+     */
+
+    const gray =
+      Math.round(
+        0.299 * r +
+        0.587 * g +
+        0.114 * b
+      );
+
+
+    /*
+     * Contrast factor.
+     */
+
+    const contrast =
+      1.65;
+
+
+    const adjusted =
+      Math.max(
+        0,
+        Math.min(
+          255,
+          (
+            (
+              gray - 128
+            ) *
+            contrast
+          ) +
+          128
+        )
+      );
+
+
+    data[i] =
+      adjusted;
+
+
+    data[i + 1] =
+      adjusted;
+
+
+    data[i + 2] =
+      adjusted;
+
+
+    data[i + 3] =
+      255;
+
+  }
+
+
+  return {
+
+    data:
+      data,
+
+    width:
+      original.width,
+
+    height:
+      original.height
+
+  };
+
+}
+
+
+/*
+=========================================================
+HANDLE DETECTED QR
+=========================================================
+*/
+
+function handleDetectedQR(
+  decodedText
+) {
+
+  if (
+    processing
+  ) {
+
+    return;
+
+  }
+
+
+  const now =
+    Date.now();
+
+
+  /*
+   * Prevent repeated detection
+   * of the same QR.
+   */
+
+  if (
+    decodedText ===
+      lastDetectedText &&
+    now -
+      lastDetectedTime <
+      1500
+  ) {
+
+    return;
+
+  }
+
+
+  lastDetectedText =
+    decodedText;
+
+
+  lastDetectedTime =
+    now;
+
+
+  /*
+   * Clean text.
    */
 
   const serial =
-    decodedText
-      .trim()
-      .replace(
-        /\s+/g,
-        " "
-      );
+    cleanSerial(
+      decodedText
+    );
 
 
   console.log(
@@ -1018,7 +2117,7 @@ function onQrDetected(
 
 
   /*
-   * Show scanned value.
+   * Show in manual box.
    */
 
   document
@@ -1030,11 +2129,12 @@ function onQrDetected(
 
 
   /*
-   * Stop camera temporarily.
-   *
-   * This prevents repeated scanning
-   * of the same QR code.
+   * Process.
    */
+
+  processing =
+    true;
+
 
   processSerial(
     serial
@@ -1045,13 +2145,42 @@ function onQrDetected(
 
 /*
 =========================================================
-MANUAL TEST
+CLEAN SERIAL
+=========================================================
+*/
+
+function cleanSerial(
+  text
+) {
+
+  return String(text || "")
+
+    .replace(
+      /[\r\n\t]+/g,
+      " "
+    )
+
+    .replace(
+      /\s+/g,
+      " "
+    )
+
+    .trim();
+
+}
+
+
+/*
+=========================================================
+MANUAL SCAN
 =========================================================
 */
 
 function manualScan() {
 
-  if (processing) {
+  if (
+    processing
+  ) {
 
     return;
 
@@ -1059,12 +2188,15 @@ function manualScan() {
 
 
   const serial =
-    document
-      .getElementById(
-        "manualSerial"
-      )
-      .value
-      .trim();
+    cleanSerial(
+
+      document
+        .getElementById(
+          "manualSerial"
+        )
+        .value
+
+    );
 
 
   processing =
@@ -1080,43 +2212,21 @@ function manualScan() {
 
 /*
 =========================================================
-SEND SERIAL TO GOOGLE APPS SCRIPT
+SERIAL VALIDATION
 =========================================================
 */
 
-function processSerial(
+function validateSerial(
   serial
 ) {
 
   /*
-   * Empty serial.
-   */
-
-  if (!serial) {
-
-    showResult(
-      "NG<br>Serial number is empty.",
-      false
-    );
-
-
-    processing =
-      false;
-
-
-    return;
-
-  }
-
-
-  /*
-   * Basic MP33 serial validation.
-   *
-   * Expected:
+   * Expected example:
    *
    * MP33R3JBA 18826K1A1 0001
    *
-   * or similar MP33R3JBA format.
+   * We intentionally keep this
+   * validation flexible.
    */
 
   const parts =
@@ -1129,12 +2239,89 @@ function processSerial(
     parts.length !== 3
   ) {
 
+    return false;
+
+  }
+
+
+  /*
+   * Model.
+   */
+
+  if (
+    parts[0]
+      .toUpperCase() !==
+    "MP33R3JBA"
+  ) {
+
+    return false;
+
+  }
+
+
+  /*
+   * Date / production information.
+   *
+   * Example:
+   * 18826K1A1
+   */
+
+  if (
+    !/^[A-Z0-9]{8,12}$/i
+      .test(
+        parts[1]
+      )
+  ) {
+
+    return false;
+
+  }
+
+
+  /*
+   * Sequence number.
+   *
+   * Example:
+   * 0001
+   */
+
+  if (
+    !/^\d{4}$/.test(
+      parts[2]
+    )
+  ) {
+
+    return false;
+
+  }
+
+
+  return true;
+
+}
+
+
+/*
+=========================================================
+PROCESS SERIAL
+=========================================================
+*/
+
+function processSerial(
+  serial
+) {
+
+  /*
+   * Empty.
+   */
+
+  if (
+    !serial
+  ) {
+
     showResult(
 
-      "NG<br>" +
-      "Invalid QR format.<br>" +
-      "<small>Expected:<br>" +
-      "MP33R3JBA 18826K1A1 0001</small>",
+      "NG<br>Serial number is empty.",
 
       false
 
@@ -1142,7 +2329,7 @@ function processSerial(
 
 
     processing =
-      false;
+    false;
 
 
     return;
@@ -1151,7 +2338,45 @@ function processSerial(
 
 
   /*
-   * JSONP callback name.
+   * Local format check.
+   */
+
+  if (
+    !validateSerial(
+      serial
+    )
+  ) {
+
+    showResult(
+
+      "NG<br>" +
+
+      "Invalid MP33 QR format.<br>" +
+
+      "<small>" +
+
+      "Expected:<br>" +
+
+      "MP33R3JBA 18826K1A1 0001" +
+
+      "</small>",
+
+      false
+
+    );
+
+
+    processing =
+    false;
+
+
+    return;
+
+  }
+
+
+  /*
+   * JSONP callback.
    */
 
   const callbackName =
@@ -1159,7 +2384,8 @@ function processSerial(
     Date.now() +
     "_" +
     Math.floor(
-      Math.random() * 10000
+      Math.random() *
+      100000
     );
 
 
@@ -1173,28 +2399,51 @@ function processSerial(
       try {
 
         console.log(
-          "Database response:",
+          "Google Apps Script response:",
           data
         );
 
 
         /*
-         * Connection failure.
+         * No response.
          */
 
         if (
-          !data ||
-          !data.success
+          !data
         ) {
 
           showResult(
 
             "NG<br>" +
+            "Invalid database response.",
+
+            false
+
+          );
+
+
+          return;
+
+        }
+
+
+        /*
+         * Connection/application error.
+         */
+
+        if (
+          data.success !== true
+        ) {
+
+          showResult(
+
+            "NG<br>" +
+
             escapeHtml(
-              data &&
-              data.message
-                ? data.message
-                : "Invalid database response."
+
+              data.message ||
+              "Database error."
+
             ),
 
             false
@@ -1215,15 +2464,21 @@ function processSerial(
           data.duplicate === true
         ) {
 
+          const duplicateSerial =
+            data.serial ||
+            serial;
+
+
           showResult(
 
-            "NG<br>DUPLICATE<br>" +
+            "NG<br>" +
+
+            "DUPLICATE<br>" +
 
             "<span style='font-size:18px'>" +
 
             escapeHtml(
-              data.serial ||
-              serial
+              duplicateSerial
             ) +
 
             "</span>",
@@ -1238,8 +2493,26 @@ function processSerial(
               "lastSerial"
             )
             .textContent =
-            data.serial ||
-            serial;
+            duplicateSerial;
+
+
+          /*
+           * Short vibration.
+           */
+
+          if (
+            navigator.vibrate
+          ) {
+
+            navigator.vibrate(
+              [
+                200,
+                100,
+                200
+              ]
+            );
+
+          }
 
 
           return;
@@ -1248,12 +2521,18 @@ function processSerial(
 
 
         /*
-         * OK.
+         * NEW SERIAL = OK.
          */
 
         if (
-          data.result === "OK"
+          data.result ===
+          "OK"
         ) {
+
+          const acceptedSerial =
+            data.serial ||
+            serial;
+
 
           showResult(
 
@@ -1262,8 +2541,7 @@ function processSerial(
             "<span style='font-size:18px'>" +
 
             escapeHtml(
-              data.serial ||
-              serial
+              acceptedSerial
             ) +
 
             "</span>",
@@ -1278,9 +2556,12 @@ function processSerial(
               "lastSerial"
             )
             .textContent =
-            data.serial ||
-            serial;
+            acceptedSerial;
 
+
+          /*
+           * Clear manual input.
+           */
 
           document
             .getElementById(
@@ -1291,7 +2572,7 @@ function processSerial(
 
 
           /*
-           * Vibrate.
+           * OK vibration.
            */
 
           if (
@@ -1314,8 +2595,10 @@ function processSerial(
             "NG<br>" +
 
             escapeHtml(
+
               data.message ||
               "Serial verification failed."
+
             ),
 
             false
@@ -1330,7 +2613,7 @@ function processSerial(
       catch(error) {
 
         console.error(
-          "Callback error:",
+          "Callback processing error:",
           error
         );
 
@@ -1349,15 +2632,14 @@ function processSerial(
       finally {
 
         /*
-         * Allow another scan after
-         * 1.5 seconds.
+         * Allow scanning again.
          */
 
         setTimeout(
           function() {
 
             processing =
-              false;
+            false;
 
           },
           1500
@@ -1369,7 +2651,7 @@ function processSerial(
 
 
   /*
-   * Build JSONP request.
+   * Create JSONP request.
    */
 
   const script =
@@ -1380,19 +2662,24 @@ function processSerial(
 
   script.src =
     API_URL +
+
     "?action=check" +
+
     "&serial=" +
+
     encodeURIComponent(
       serial
     ) +
+
     "&callback=" +
+
     encodeURIComponent(
       callbackName
     );
 
 
   /*
-   * Connection error.
+   * Network error.
    */
 
   script.onerror =
@@ -1411,7 +2698,7 @@ function processSerial(
       false;
 
 
-      cleanupJsonp();
+      cleanup();
 
     };
 
@@ -1450,7 +2737,7 @@ function processSerial(
         }
 
 
-        cleanupJsonp();
+        cleanup();
 
       },
       10000
@@ -1458,10 +2745,10 @@ function processSerial(
 
 
   /*
-   * Cleanup function.
+   * Cleanup.
    */
 
-  function cleanupJsonp() {
+  function cleanup() {
 
     clearTimeout(
       timeout
@@ -1585,7 +2872,9 @@ function escapeHtml(
 
 
   div.textContent =
-    text;
+    String(
+      text || ""
+    );
 
 
   return div.innerHTML;
@@ -1595,4 +2884,6 @@ function escapeHtml(
 </script>
 
 </body>
+
 </html>
+```
