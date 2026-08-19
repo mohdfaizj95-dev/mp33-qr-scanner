@@ -1,23 +1,16 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
 
 <meta
   name="viewport"
-  content="width=device-width, initial-scale=1.0"
+  content="width=device-width, initial-scale=1.0, viewport-fit=cover"
 >
 
 <title>MP33 QR Scanner</title>
 
-<script
-  src="https://unpkg.com/html5-qrcode"
-  type="text/javascript">
-</script>
-
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <style>
 
@@ -25,258 +18,232 @@
   box-sizing: border-box;
 }
 
-
 body {
-
   margin: 0;
-
   font-family: Arial, sans-serif;
-
   background: #f2f2f2;
-
+  color: #222;
 }
-
 
 .container {
-
   max-width: 650px;
-
   margin: auto;
-
   padding: 15px;
-
 }
-
 
 h1 {
-
   text-align: center;
-
-  margin-bottom: 5px;
-
+  margin: 8px 0 5px;
 }
-
 
 .subtitle {
-
   text-align: center;
-
   color: #666;
-
   margin-bottom: 15px;
-
 }
-
 
 .card {
-
   background: white;
-
   padding: 15px;
-
   margin-bottom: 15px;
-
   border-radius: 15px;
-
-  box-shadow:
-    0 2px 10px
-    rgba(0,0,0,0.1);
-
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
-
 
 #reader {
-
   width: 100%;
-
   overflow: hidden;
-
-  border-radius: 10px;
-
+  border-radius: 12px;
+  background: #111;
+  min-height: 280px;
 }
 
+#reader video {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: cover !important;
+}
 
 button {
-
   width: 100%;
-
   padding: 15px;
-
   margin-top: 10px;
-
   border: none;
-
   border-radius: 10px;
-
   font-size: 18px;
-
   font-weight: bold;
-
   background: #0066cc;
-
   color: white;
-
+  cursor: pointer;
 }
 
+button:active {
+  transform: scale(0.98);
+}
 
 button.stop {
-
   background: #b00000;
-
 }
 
+button.secondary {
+  background: #555;
+}
+
+button.zoom {
+  background: #08752b;
+}
 
 input {
-
   width: 100%;
-
   padding: 14px;
-
   font-size: 18px;
-
-  border:
-    1px solid #ccc;
-
+  border: 1px solid #ccc;
   border-radius: 8px;
-
 }
-
 
 .status {
-
   text-align: center;
-
   padding: 12px;
-
   border-radius: 8px;
-
   background: #eee;
-
   margin-bottom: 10px;
-
+  font-weight: bold;
 }
-
 
 .result {
-
   display: none;
-
   text-align: center;
-
   padding: 25px 10px;
-
   border-radius: 12px;
-
   margin-bottom: 15px;
-
   font-size: 28px;
-
   font-weight: bold;
-
 }
-
 
 .result.ok {
-
   display: block;
-
   background: #d8f5df;
-
   color: #08752b;
-
 }
-
 
 .result.ng {
-
   display: block;
-
   background: #ffdada;
-
   color: #b00000;
-
 }
-
 
 .serial {
-
   text-align: center;
-
   font-size: 19px;
-
   font-weight: bold;
-
   word-break: break-word;
-
 }
-
 
 .help {
-
   font-size: 14px;
-
   color: #666;
-
   line-height: 1.5;
-
 }
 
+.camera-info {
+  font-size: 13px;
+  color: #777;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.zoom-container {
+  display: none;
+  margin-top: 10px;
+}
+
+.zoom-container input {
+  padding: 5px;
+}
+
+.zoom-label {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.warning {
+  background: #fff3cd;
+  color: #856404;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 15px;
+  display: none;
+}
 
 </style>
-
 </head>
-
 
 <body>
 
-
 <div class="container">
 
-
-<h1>
-MP33 QR Scanner
-</h1>
-
+<h1>MP33 QR Scanner</h1>
 
 <div class="subtitle">
 MP33R3JBA Serial Number Verification
 </div>
 
+<div
+  id="browserWarning"
+  class="warning">
+</div>
 
 <div class="card">
-
 
 <div
   id="status"
   class="status">
-
 Camera not started
-
 </div>
-
 
 <div id="reader"></div>
 
+<div
+  id="cameraInfo"
+  class="camera-info">
+Camera not connected
+</div>
 
 <button
   id="startButton"
   onclick="startCamera()">
-
 START CAMERA
-
 </button>
-
 
 <button
   id="stopButton"
   class="stop"
   onclick="stopCamera()"
   style="display:none;">
-
 STOP CAMERA
-
 </button>
 
+<div
+  id="zoomContainer"
+  class="zoom-container">
+
+<div class="zoom-label">
+Camera Zoom
+</div>
+
+<input
+  id="zoomSlider"
+  type="range"
+  min="1"
+  max="3"
+  step="0.1"
+  value="1"
+  oninput="changeZoom(this.value)"
+>
+
+</div>
 
 </div>
 
@@ -289,53 +256,41 @@ STOP CAMERA
 
 <div class="card">
 
-
 <div>
 Last Scanned Serial
 </div>
 
-
 <br>
-
 
 <div
   id="lastSerial"
   class="serial">
-
 -
-
 </div>
-
 
 </div>
 
 
 <div class="card">
 
-
 <strong>
 Manual Test
 </strong>
 
-
 <br>
 <br>
-
 
 <input
   id="manualSerial"
   type="text"
   placeholder="MP33R3JBA 18826K1A1 0001"
+  autocomplete="off"
 >
-
 
 <button
   onclick="manualScan()">
-
 CHECK SERIAL
-
 </button>
-
 
 </div>
 
@@ -343,53 +298,76 @@ CHECK SERIAL
 <div class="card help">
 
 <strong>
-QR scanning tips
+MP33 QR scanning tips
 </strong>
 
 <br><br>
 
-1. Use the rear camera.
+1. Use the <strong>rear camera</strong>.
 
-<br>
+<br><br>
 
-2. Hold the phone approximately
-15–30 cm from the QR code.
+2. Hold the iPhone approximately
+<strong>10–15 cm</strong> from the QR code.
 
-<br>
+<br><br>
 
-3. Make sure the entire QR code is visible.
+3. Make the QR code appear as
+<strong>large as possible</strong> on the screen.
 
-<br>
+<br><br>
 
-4. Avoid strong reflection from the
+4. Keep the QR code completely visible.
+
+<br><br>
+
+5. Avoid strong reflection from the
 laser marking.
 
-<br>
+<br><br>
 
-5. Keep the QR code inside the
-scanning box.
+6. Use sufficient lighting.
 
-<br>
+<br><br>
 
-6. If the QR is very small, move
-the phone closer.
+7. If the QR code is small, move the
+phone closer rather than farther away.
+
+<br><br>
+
+8. If available, use the
+<strong>Camera Zoom</strong> slider.
 
 </div>
-
 
 </div>
 
 
 <script>
 
+/*
+=========================================================
+MP33 QR SCANNER
+GitHub Pages + Google Apps Script + Google Sheets
+=========================================================
+*/
+
 
 /*
- * YOUR APPS SCRIPT WEB APP URL
- */
+=========================================================
+YOUR GOOGLE APPS SCRIPT WEB APP URL
+=========================================================
+*/
 
 const API_URL =
 "https://script.google.com/macros/s/AKfycbw6eAIROoNmEXAosMrSGA8sfHFK9o6_fidA5UVZ4behJpU4Xv_B581tUtFJgHyBoGGW1Q/exec";
 
+
+/*
+=========================================================
+GLOBAL VARIABLES
+=========================================================
+*/
 
 let html5QrCode = null;
 
@@ -397,10 +375,84 @@ let cameraRunning = false;
 
 let processing = false;
 
+let currentVideoTrack = null;
+
+let currentCapabilities = null;
+
 
 /*
- * START CAMERA
- */
+=========================================================
+PAGE LOAD
+=========================================================
+*/
+
+document.addEventListener(
+  "DOMContentLoaded",
+  function() {
+
+    checkBrowser();
+
+  }
+);
+
+
+/*
+=========================================================
+CHECK BROWSER
+=========================================================
+*/
+
+function checkBrowser() {
+
+  const warning =
+    document.getElementById(
+      "browserWarning"
+    );
+
+  /*
+   * Camera requires HTTPS.
+   */
+
+  if (
+    location.protocol !== "https:" &&
+    location.hostname !== "localhost"
+  ) {
+
+    warning.style.display = "block";
+
+    warning.innerHTML =
+      "<strong>Warning:</strong> " +
+      "Camera access requires HTTPS. " +
+      "Please open this website using the GitHub Pages HTTPS address.";
+
+  }
+
+
+  /*
+   * Check camera support.
+   */
+
+  if (
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ) {
+
+    warning.style.display = "block";
+
+    warning.innerHTML =
+      "<strong>Camera not supported:</strong> " +
+      "Please use Safari on iPhone or Chrome on Android.";
+
+  }
+
+}
+
+
+/*
+=========================================================
+START CAMERA
+=========================================================
+*/
 
 async function startCamera() {
 
@@ -411,12 +463,34 @@ async function startCamera() {
   }
 
 
+  processing = false;
+
+
   setStatus(
-    "Starting camera..."
+    "Starting rear camera..."
   );
 
 
+  hideResult();
+
+
   try {
+
+    /*
+     * Make sure previous scanner is stopped.
+     */
+
+    if (html5QrCode) {
+
+      try {
+
+        await html5QrCode.stop();
+
+      }
+
+      catch(e) {}
+
+    }
 
 
     /*
@@ -430,60 +504,91 @@ async function startCamera() {
 
 
     /*
-     * Get available cameras.
+     * Use environment camera.
+     *
+     * This is more reliable on iPhone
+     * than selecting camera labels.
      */
 
-    const cameras =
-      await Html5Qrcode
-        .getCameras();
+    const cameraConfig = {
 
+      facingMode: {
+        ideal: "environment"
+      }
 
-    if (
-      !cameras ||
-      cameras.length === 0
-    ) {
-
-      throw new Error(
-        "No camera found."
-      );
-
-    }
+    };
 
 
     /*
-     * Try to find rear camera.
+     * QR scanning configuration.
+     *
+     * IMPORTANT:
+     * Do NOT force aspectRatio here.
+     *
+     * iPhone Safari can reject or modify
+     * forced camera constraints.
      */
 
-    let cameraId =
-      cameras[0].id;
+    const config = {
 
+      fps: 15,
 
-    for (
-      let i = 0;
-      i < cameras.length;
-      i++
-    ) {
-
-      const label =
-        (
-          cameras[i].label || ""
-        ).toLowerCase();
-
-
-      if (
-        label.includes("back") ||
-        label.includes("rear") ||
-        label.includes("environment")
+      qrbox: function(
+        viewfinderWidth,
+        viewfinderHeight
       ) {
 
-        cameraId =
-          cameras[i].id;
+        /*
+         * Large QR scanning area.
+         */
 
-        break;
+        const minEdge =
+          Math.min(
+            viewfinderWidth,
+            viewfinderHeight
+          );
+
+
+        const size =
+          Math.floor(
+            minEdge * 0.90
+          );
+
+
+        return {
+
+          width: size,
+
+          height: size
+
+        };
+
+      },
+
+
+      /*
+       * Only QR code.
+       */
+
+      formatsToSupport: [
+
+        Html5QrcodeSupportedFormats.QR_CODE
+
+      ],
+
+
+      /*
+       * Disable experimental features
+       * that may cause compatibility issues.
+       */
+
+      experimentalFeatures: {
+
+        useBarCodeDetectorIfSupported: false
 
       }
 
-    }
+    };
 
 
     /*
@@ -492,72 +597,9 @@ async function startCamera() {
 
     await html5QrCode.start(
 
-      cameraId,
+      cameraConfig,
 
-      {
-
-        fps: 10,
-
-        qrbox: function(
-          width,
-          height
-        ) {
-
-          /*
-           * Large scanning area.
-           */
-
-          const size =
-            Math.floor(
-              Math.min(
-                width,
-                height
-              ) * 0.80
-            );
-
-
-          return {
-
-            width: size,
-
-            height: size
-
-          };
-
-        },
-
-
-        aspectRatio: 1.0,
-
-
-        /*
-         * Request higher resolution.
-         */
-
-        videoConstraints: {
-
-          facingMode:
-            "environment",
-
-          width: {
-            ideal: 1920
-          },
-
-          height: {
-            ideal: 1080
-          }
-
-        },
-
-
-        formatsToSupport: [
-
-          Html5QrcodeSupportedFormats.QR_CODE
-
-        ]
-
-      },
-
+      config,
 
       function(decodedText) {
 
@@ -567,12 +609,12 @@ async function startCamera() {
 
       },
 
-
       function(errorMessage) {
 
         /*
-         * Normal scanning failures are
-         * ignored.
+         * Normal QR scanning failures.
+         *
+         * Do nothing.
          */
 
       }
@@ -580,14 +622,17 @@ async function startCamera() {
     );
 
 
+    /*
+     * Camera is now running.
+     */
+
     cameraRunning =
       true;
 
 
-    setStatus(
-      "Camera ready — point at the QR code."
-    );
-
+    /*
+     * Update buttons.
+     */
 
     document
       .getElementById(
@@ -605,18 +650,97 @@ async function startCamera() {
       "block";
 
 
+    /*
+     * Get video track.
+     */
+
+    await setupCameraControls();
+
+
+    setStatus(
+      "Camera ready — place QR inside the box."
+    );
+
+
   }
 
 
   catch(error) {
 
-    console.error(error);
+    console.error(
+      "Camera error:",
+      error
+    );
+
+
+    cameraRunning =
+      false;
+
+
+    document
+      .getElementById(
+        "startButton"
+      )
+      .style.display =
+      "block";
+
+
+    document
+      .getElementById(
+        "stopButton"
+      )
+      .style.display =
+      "none";
 
 
     setStatus(
-      "Camera error: " +
-      error.message
+      "Camera could not start."
     );
+
+
+    let message =
+      error &&
+      error.message
+        ? error.message
+        : String(error);
+
+
+    /*
+     * User-friendly iPhone errors.
+     */
+
+    if (
+      error.name ===
+      "NotAllowedError"
+    ) {
+
+      message =
+        "Camera permission was denied. " +
+        "On iPhone go to Settings > Safari > Camera > Allow.";
+
+    }
+
+
+    else if (
+      error.name ===
+      "NotFoundError"
+    ) {
+
+      message =
+        "No camera was found.";
+
+    }
+
+
+    else if (
+      error.name ===
+      "NotReadableError"
+    ) {
+
+      message =
+        "The camera is being used by another application.";
+
+    }
 
 
     showResult(
@@ -624,7 +748,7 @@ async function startCamera() {
       "NG<br>Camera could not start.<br>" +
       "<small>" +
       escapeHtml(
-        error.message
+        message
       ) +
       "</small>",
 
@@ -638,8 +762,217 @@ async function startCamera() {
 
 
 /*
- * STOP CAMERA
- */
+=========================================================
+SETUP CAMERA CONTROLS
+=========================================================
+*/
+
+async function setupCameraControls() {
+
+  try {
+
+    const video =
+      document.querySelector(
+        "#reader video"
+      );
+
+
+    if (!video) {
+
+      return;
+
+    }
+
+
+    /*
+     * Get MediaStream.
+     */
+
+    const stream =
+      video.srcObject;
+
+
+    if (!stream) {
+
+      return;
+
+    }
+
+
+    const tracks =
+      stream.getVideoTracks();
+
+
+    if (
+      !tracks ||
+      tracks.length === 0
+    ) {
+
+      return;
+
+    }
+
+
+    currentVideoTrack =
+      tracks[0];
+
+
+    currentCapabilities =
+      currentVideoTrack
+        .getCapabilities();
+
+
+    /*
+     * Camera information.
+     */
+
+    const settings =
+      currentVideoTrack
+        .getSettings();
+
+
+    const width =
+      settings.width || "?";
+
+
+    const height =
+      settings.height || "?";
+
+
+    document
+      .getElementById(
+        "cameraInfo"
+      )
+      .textContent =
+      "Rear camera • " +
+      width +
+      " × " +
+      height;
+
+
+    /*
+     * Enable zoom if supported.
+     */
+
+    if (
+      currentCapabilities &&
+      currentCapabilities.zoom
+    ) {
+
+      const min =
+        currentCapabilities.zoom.min;
+
+
+      const max =
+        currentCapabilities.zoom.max;
+
+
+      const slider =
+        document.getElementById(
+          "zoomSlider"
+        );
+
+
+      slider.min =
+        min;
+
+
+      slider.max =
+        Math.min(
+          max,
+          3
+        );
+
+
+      slider.step =
+        currentCapabilities.zoom.step ||
+        0.1;
+
+
+      slider.value =
+        settings.zoom ||
+        min;
+
+
+      document
+        .getElementById(
+          "zoomContainer"
+        )
+        .style.display =
+        "block";
+
+    }
+
+  }
+
+  catch(error) {
+
+    console.log(
+      "Camera control information unavailable:",
+      error
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+CHANGE CAMERA ZOOM
+=========================================================
+*/
+
+async function changeZoom(
+  value
+) {
+
+  if (
+    !currentVideoTrack ||
+    !currentCapabilities ||
+    !currentCapabilities.zoom
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+    await currentVideoTrack
+      .applyConstraints({
+
+        advanced: [
+
+          {
+            zoom:
+              Number(value)
+          }
+
+        ]
+
+      });
+
+  }
+
+  catch(error) {
+
+    console.log(
+      "Zoom not supported:",
+      error
+    );
+
+  }
+
+}
+
+
+/*
+=========================================================
+STOP CAMERA
+=========================================================
+*/
 
 async function stopCamera() {
 
@@ -656,7 +989,9 @@ async function stopCamera() {
 
     catch(error) {
 
-      console.error(error);
+      console.error(
+        error
+      );
 
     }
 
@@ -664,7 +999,15 @@ async function stopCamera() {
 
 
   cameraRunning =
-    false;
+  false;
+
+
+  currentVideoTrack =
+  null;
+
+
+  currentCapabilities =
+  null;
 
 
   document
@@ -683,6 +1026,22 @@ async function stopCamera() {
     "none";
 
 
+  document
+    .getElementById(
+      "zoomContainer"
+    )
+    .style.display =
+    "none";
+
+
+  document
+    .getElementById(
+      "cameraInfo"
+    )
+    .textContent =
+    "Camera not connected";
+
+
   setStatus(
     "Camera stopped."
   );
@@ -691,13 +1050,19 @@ async function stopCamera() {
 
 
 /*
- * QR DETECTED
- */
+=========================================================
+QR DETECTED
+=========================================================
+*/
 
 function onQrDetected(
   decodedText
 ) {
 
+  /*
+   * Prevent multiple detections
+   * of the same QR frame.
+   */
 
   if (processing) {
 
@@ -709,6 +1074,10 @@ function onQrDetected(
   processing =
     true;
 
+
+  /*
+   * Clean the scanned text.
+   */
 
   const serial =
     decodedText
@@ -725,6 +1094,10 @@ function onQrDetected(
   );
 
 
+  /*
+   * Show scanned value.
+   */
+
   document
     .getElementById(
       "manualSerial"
@@ -732,6 +1105,13 @@ function onQrDetected(
     .value =
     serial;
 
+
+  /*
+   * Stop camera temporarily.
+   *
+   * This prevents repeated scanning
+   * of the same QR code.
+   */
 
   processSerial(
     serial
@@ -741,11 +1121,12 @@ function onQrDetected(
 
 
 /*
- * MANUAL TEST
- */
+=========================================================
+MANUAL TEST
+=========================================================
+*/
 
 function manualScan() {
-
 
   if (processing) {
 
@@ -775,13 +1156,18 @@ function manualScan() {
 
 
 /*
- * SEND SERIAL TO APPS SCRIPT
- */
+=========================================================
+SEND SERIAL TO GOOGLE APPS SCRIPT
+=========================================================
+*/
 
 function processSerial(
   serial
 ) {
 
+  /*
+   * Empty serial.
+   */
 
   if (!serial) {
 
@@ -801,20 +1187,67 @@ function processSerial(
 
 
   /*
-   * JSONP callback.
+   * Basic MP33 serial validation.
+   *
+   * Expected:
+   *
+   * MP33R3JBA 18826K1A1 0001
+   *
+   * or similar MP33R3JBA format.
+   */
+
+  const parts =
+    serial.split(
+      " "
+    );
+
+
+  if (
+    parts.length !== 3
+  ) {
+
+    showResult(
+
+      "NG<br>" +
+      "Invalid QR format.<br>" +
+      "<small>Expected:<br>" +
+      "MP33R3JBA 18826K1A1 0001</small>",
+
+      false
+
+    );
+
+
+    processing =
+      false;
+
+
+    return;
+
+  }
+
+
+  /*
+   * JSONP callback name.
    */
 
   const callbackName =
     "qrCallback_" +
-    Date.now();
+    Date.now() +
+    "_" +
+    Math.floor(
+      Math.random() * 10000
+    );
 
+
+  /*
+   * Global callback.
+   */
 
   window[callbackName] =
     function(data) {
 
-
       try {
-
 
         console.log(
           "Database response:",
@@ -827,6 +1260,7 @@ function processSerial(
          */
 
         if (
+          !data ||
           !data.success
         ) {
 
@@ -834,7 +1268,10 @@ function processSerial(
 
             "NG<br>" +
             escapeHtml(
+              data &&
               data.message
+                ? data.message
+                : "Invalid database response."
             ),
 
             false
@@ -848,7 +1285,7 @@ function processSerial(
 
 
         /*
-         * DUPLICATE
+         * DUPLICATE.
          */
 
         if (
@@ -858,10 +1295,14 @@ function processSerial(
           showResult(
 
             "NG<br>DUPLICATE<br>" +
+
             "<span style='font-size:18px'>" +
+
             escapeHtml(
-              data.serial
+              data.serial ||
+              serial
             ) +
+
             "</span>",
 
             false
@@ -874,7 +1315,8 @@ function processSerial(
               "lastSerial"
             )
             .textContent =
-            data.serial;
+            data.serial ||
+            serial;
 
 
           return;
@@ -883,7 +1325,7 @@ function processSerial(
 
 
         /*
-         * OK
+         * OK.
          */
 
         if (
@@ -893,10 +1335,14 @@ function processSerial(
           showResult(
 
             "OK<br>" +
+
             "<span style='font-size:18px'>" +
+
             escapeHtml(
-              data.serial
+              data.serial ||
+              serial
             ) +
+
             "</span>",
 
             true
@@ -909,7 +1355,8 @@ function processSerial(
               "lastSerial"
             )
             .textContent =
-            data.serial;
+            data.serial ||
+            serial;
 
 
           document
@@ -921,7 +1368,7 @@ function processSerial(
 
 
           /*
-           * Vibrate if supported.
+           * Vibrate.
            */
 
           if (
@@ -936,14 +1383,51 @@ function processSerial(
 
         }
 
+
+        else {
+
+          showResult(
+
+            "NG<br>" +
+
+            escapeHtml(
+              data.message ||
+              "Serial verification failed."
+            ),
+
+            false
+
+          );
+
+        }
+
+      }
+
+
+      catch(error) {
+
+        console.error(
+          "Callback error:",
+          error
+        );
+
+
+        showResult(
+
+          "NG<br>Invalid server response.",
+
+          false
+
+        );
+
       }
 
 
       finally {
 
         /*
-         * Wait before allowing
-         * another scan.
+         * Allow another scan after
+         * 1.5 seconds.
          */
 
         setTimeout(
@@ -962,7 +1446,7 @@ function processSerial(
 
 
   /*
-   * Create JSONP request.
+   * Build JSONP request.
    */
 
   const script =
@@ -979,8 +1463,14 @@ function processSerial(
       serial
     ) +
     "&callback=" +
-    callbackName;
+    encodeURIComponent(
+      callbackName
+    );
 
+
+  /*
+   * Connection error.
+   */
 
   script.onerror =
     function() {
@@ -997,6 +1487,9 @@ function processSerial(
       processing =
       false;
 
+
+      cleanupJsonp();
+
     };
 
 
@@ -1006,44 +1499,84 @@ function processSerial(
 
 
   /*
-   * Cleanup.
+   * Timeout.
    */
 
-  setTimeout(
-    function() {
+  const timeout =
+    setTimeout(
+      function() {
 
-      if (
-        script.parentNode
-      ) {
+        if (
+          window[
+            callbackName
+          ]
+        ) {
 
-        script.parentNode
-          .removeChild(
-            script
+          showResult(
+
+            "NG<br>Database connection timeout.",
+
+            false
+
           );
 
-      }
+
+          processing =
+          false;
+
+        }
 
 
-      try {
+        cleanupJsonp();
 
-        delete window[
-          callbackName
-        ];
+      },
+      10000
+    );
 
-      }
 
-      catch(e) {}
+  /*
+   * Cleanup function.
+   */
 
-    },
-    10000
-  );
+  function cleanupJsonp() {
+
+    clearTimeout(
+      timeout
+    );
+
+
+    if (
+      script.parentNode
+    ) {
+
+      script.parentNode
+        .removeChild(
+          script
+        );
+
+    }
+
+
+    try {
+
+      delete window[
+        callbackName
+      ];
+
+    }
+
+    catch(e) {}
+
+  }
 
 }
 
 
 /*
- * RESULT
- */
+=========================================================
+SHOW RESULT
+=========================================================
+*/
 
 function showResult(
   message,
@@ -1069,8 +1602,34 @@ function showResult(
 
 
 /*
- * STATUS
- */
+=========================================================
+HIDE RESULT
+=========================================================
+*/
+
+function hideResult() {
+
+  const result =
+    document.getElementById(
+      "result"
+    );
+
+
+  result.className =
+    "result";
+
+
+  result.innerHTML =
+    "";
+
+}
+
+
+/*
+=========================================================
+STATUS
+=========================================================
+*/
 
 function setStatus(
   message
@@ -1087,8 +1646,10 @@ function setStatus(
 
 
 /*
- * ESCAPE HTML
- */
+=========================================================
+ESCAPE HTML
+=========================================================
+*/
 
 function escapeHtml(
   text
@@ -1108,10 +1669,7 @@ function escapeHtml(
 
 }
 
-
 </script>
 
-
 </body>
-
 </html>
