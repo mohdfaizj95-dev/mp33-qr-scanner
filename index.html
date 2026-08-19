@@ -457,78 +457,50 @@ START CAMERA
 async function startCamera() {
 
   if (cameraRunning) {
-
     return;
-
   }
-
 
   processing = false;
 
-
-  setStatus(
-    "Starting rear camera..."
-  );
-
+  setStatus("Starting rear camera...");
 
   hideResult();
-
 
   try {
 
     /*
-     * Make sure previous scanner is stopped.
+     * Stop any previous scanner.
      */
-
     if (html5QrCode) {
 
       try {
-
         await html5QrCode.stop();
-
-      }
-
-      catch(e) {}
+      } catch (e) {}
 
     }
-
 
     /*
      * Create scanner.
      */
-
     html5QrCode =
-      new Html5Qrcode(
-        "reader"
-      );
+      new Html5Qrcode("reader");
 
 
     /*
-     * Use environment camera.
+     * IMPORTANT:
+     * Use string "environment".
      *
-     * This is more reliable on iPhone
-     * than selecting camera labels.
+     * This is compatible with
+     * html5-qrcode.
      */
-
-    const cameraConfig = {
-
-      facingMode: {
-        ideal: "environment"
-      }
-
+    const cameraId = {
+      facingMode: "environment"
     };
 
 
     /*
-     * QR scanning configuration.
-     *
-     * IMPORTANT:
-     * Do NOT force aspectRatio here.
-     *
-     * iPhone Safari can reject or modify
-     * forced camera constraints.
+     * Scanner configuration.
      */
-
     const config = {
 
       fps: 15,
@@ -538,66 +510,37 @@ async function startCamera() {
         viewfinderHeight
       ) {
 
-        /*
-         * Large QR scanning area.
-         */
-
         const minEdge =
           Math.min(
             viewfinderWidth,
             viewfinderHeight
           );
 
-
         const size =
           Math.floor(
             minEdge * 0.90
           );
 
-
         return {
-
           width: size,
-
           height: size
-
         };
 
       },
 
-
-      /*
-       * Only QR code.
-       */
-
       formatsToSupport: [
-
         Html5QrcodeSupportedFormats.QR_CODE
-
-      ],
-
-
-      /*
-       * Disable experimental features
-       * that may cause compatibility issues.
-       */
-
-      experimentalFeatures: {
-
-        useBarCodeDetectorIfSupported: false
-
-      }
+      ]
 
     };
 
 
     /*
-     * Start scanner.
+     * Start camera.
      */
-
     await html5QrCode.start(
 
-      cameraConfig,
+      cameraId,
 
       config,
 
@@ -613,8 +556,7 @@ async function startCamera() {
 
         /*
          * Normal QR scanning failures.
-         *
-         * Do nothing.
+         * Ignore them.
          */
 
       }
@@ -623,44 +565,33 @@ async function startCamera() {
 
 
     /*
-     * Camera is now running.
+     * Camera started.
      */
-
-    cameraRunning =
-      true;
-
-
-    /*
-     * Update buttons.
-     */
-
-    document
-      .getElementById(
-        "startButton"
-      )
-      .style.display =
-      "none";
+    cameraRunning = true;
 
 
     document
-      .getElementById(
-        "stopButton"
-      )
-      .style.display =
-      "block";
+      .getElementById("startButton")
+      .style.display = "none";
+
+
+    document
+      .getElementById("stopButton")
+      .style.display = "block";
 
 
     /*
-     * Get video track.
+     * Try to get camera information.
      */
-
-    await setupCameraControls();
+    setTimeout(
+      setupCameraControls,
+      500
+    );
 
 
     setStatus(
       "Camera ready — place QR inside the box."
     );
-
 
   }
 
@@ -673,29 +604,17 @@ async function startCamera() {
     );
 
 
-    cameraRunning =
-      false;
+    cameraRunning = false;
 
 
     document
-      .getElementById(
-        "startButton"
-      )
-      .style.display =
-      "block";
+      .getElementById("startButton")
+      .style.display = "block";
 
 
     document
-      .getElementById(
-        "stopButton"
-      )
-      .style.display =
-      "none";
-
-
-    setStatus(
-      "Camera could not start."
-    );
+      .getElementById("stopButton")
+      .style.display = "none";
 
 
     let message =
@@ -706,12 +625,10 @@ async function startCamera() {
 
 
     /*
-     * User-friendly iPhone errors.
+     * iPhone permission error.
      */
-
     if (
-      error.name ===
-      "NotAllowedError"
+      error.name === "NotAllowedError"
     ) {
 
       message =
@@ -721,9 +638,11 @@ async function startCamera() {
     }
 
 
+    /*
+     * No camera.
+     */
     else if (
-      error.name ===
-      "NotFoundError"
+      error.name === "NotFoundError"
     ) {
 
       message =
@@ -732,9 +651,11 @@ async function startCamera() {
     }
 
 
+    /*
+     * Camera already being used.
+     */
     else if (
-      error.name ===
-      "NotReadableError"
+      error.name === "NotReadableError"
     ) {
 
       message =
@@ -743,13 +664,16 @@ async function startCamera() {
     }
 
 
+    setStatus(
+      "Camera could not start."
+    );
+
+
     showResult(
 
       "NG<br>Camera could not start.<br>" +
       "<small>" +
-      escapeHtml(
-        message
-      ) +
+      escapeHtml(message) +
       "</small>",
 
       false
@@ -759,7 +683,6 @@ async function startCamera() {
   }
 
 }
-
 
 /*
 =========================================================
