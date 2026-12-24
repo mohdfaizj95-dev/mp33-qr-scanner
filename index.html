@@ -479,7 +479,7 @@ MP33 QR Scanner
 
 
 <div class="subtitle">
-MP33R3JBA Serial Number Verification
+MP33R3JBA / MP33R3JBB Serial Number Verification
 </div>
 
 
@@ -2216,83 +2216,37 @@ SERIAL VALIDATION
 =========================================================
 */
 
-function validateSerial(
-  serial
-) {
 
-  /*
-   * Expected example:
-   *
-   * MP33R3JBA 18826K1A1 0001
-   *
-   * We intentionally keep this
-   * validation flexible.
-   */
+function validateSerial(serial) {
 
-  const parts =
-    serial.split(
-      " "
-    );
+  const parts = serial.split(" ");
 
-
-  if (
-    parts.length !== 3
-  ) {
-
+  if (parts.length !== 3) {
     return false;
-
   }
 
+  // Allowed models
+  const allowedModels = [
+    "MP33R3JBA",
+    "MP33R3JBB"
+  ];
 
-  /*
-   * Model.
-   */
-
-  if (
-    parts[0]
-      .toUpperCase() !==
-    "MP33R3JBA"
-  ) {
-
+  if (!allowedModels.includes(parts[0])) {
     return false;
-
   }
 
+  // Lot number validation
+  const lotPattern =
+    /^(0[1-9]|[12][0-9]|3[01])[1-9XYZ]\d{2}[A-Z0-9]{4}$/;
 
-  /*
-   * Date / production information.
-   *
-   * Example:
-   * 18826K1A1
-   */
-
-  if (
-  !/^(0[1-9]|[12][0-9]|3[01])[1-9XYZ]\d{2}[A-Z0-9]{4}$/
-    .test(parts[1])
-  ) {
-
+  if (!lotPattern.test(parts[1])) {
     return false;
-
   }
 
-
-  /*
-   * Sequence number.
-   *
-   * Example:
-   * 0001
-   */
-
-  if (
-    !/^\d{4}$/.test(
-      parts[2]
-    )
-  ) {
-
+  // Sequence number validation
+  if (!/^\d{4}$/.test(parts[2])) {
     return false;
-
   }
-
 
   return true;
 
